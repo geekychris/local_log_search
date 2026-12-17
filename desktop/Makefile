@@ -10,7 +10,7 @@
 # Targets:
 #   run             — launch the fat JAR (assumes service JAR is built)
 #   app             — build the self-contained .app via jpackage
-#   install         — copy the built .app to ~/Applications
+#   install         — copy the built .app to /Applications/myapps
 #   clean
 
 REPO_ROOT   := $(shell cd .. && pwd)
@@ -18,7 +18,8 @@ DESKTOP_JAR := target/local-log-search-desktop.jar
 SERVICE_JAR := $(REPO_ROOT)/log-search-service/target/log-search-service-1.0-SNAPSHOT.jar
 BUILD_DIR   := target/dist
 BUNDLE      := $(BUILD_DIR)/Little Log Peep.app
-APPS_DIR    := $(HOME)/Applications
+# Chris's own Mac apps live in /Applications/myapps (older installs: ~/Applications).
+APPS_DIR    := /Applications/myapps
 
 # JavaFX modules the WebView + Controls stack needs. Passed to
 # jpackage via --add-modules so jlink pulls the right JavaFX bits
@@ -71,6 +72,7 @@ install:
 	-@pkill -f "$(BUNDLE)/Contents/MacOS" 2>/dev/null; sleep 0.3
 	@rm -rf "$(APPS_DIR)/Little Log Peep.app"
 	@cp -R "$(BUNDLE)" "$(APPS_DIR)/"
+	@rm -rf "$(HOME)/Applications/Little Log Peep.app"
 	@echo "Installed to $(APPS_DIR)/Little Log Peep.app"
 
 require-jars:
