@@ -3,7 +3,7 @@
 #
 # Follows the same pattern as scripts/install.sh in
 # claude-session-analyzer / history_viewer / code_graph_search: run
-# in the repo root, produce a self-contained .app under ~/Applications,
+# in the repo root, produce a self-contained .app under /Applications/myapps,
 # and drop a `little-log-peep` launcher symlink under ~/.local/bin.
 #
 # Prerequisites: JDK >= 21 with jpackage on PATH (any modern JDK 21+ works;
@@ -15,7 +15,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
 BIN_DIR="${HOME}/.local/bin"
-APPS_DIR="${HOME}/Applications"
+APPS_DIR="/Applications/myapps"   # where Chris's own Mac apps live (desktop/Makefile installs there)
 
 command -v java >/dev/null || { echo "❌ java not found on PATH"; exit 1; }
 command -v jpackage >/dev/null || { echo "❌ jpackage not found — install JDK 21+"; exit 1; }
@@ -39,10 +39,9 @@ cat > "$LAUNCH_SH" <<'EOF'
 #!/bin/bash
 # Launcher stub for Little Log Peep. Prefers the installed .app; falls
 # back to `open` if the bundle path drifted.
-APP="$HOME/Applications/Little Log Peep.app"
-if [ -d "$APP" ]; then
-    exec open -a "$APP" --args "$@"
-fi
+for APP in "/Applications/myapps/Little Log Peep.app" "$HOME/Applications/Little Log Peep.app"; do
+    [ -d "$APP" ] && exec open -a "$APP" --args "$@"
+done
 echo "❌ $APP not found — re-run scripts/install.sh from local_log_search checkout" >&2
 exit 1
 EOF
